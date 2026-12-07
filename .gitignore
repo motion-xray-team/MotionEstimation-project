@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.venv/
+.pytest_cache/
+data/middlebury/*
+!data/middlebury/.gitkeep
+experiments/outputs/
+*.zip
+.DS_Store
