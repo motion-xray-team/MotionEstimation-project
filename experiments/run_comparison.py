@@ -90,7 +90,7 @@ def main():
         )
 
         for method, function in methods:
-            flow, runtime_ms = measure(function, repeat=1)
+            flow, runtime_ms = measure(function, repeat=3)
             row = {
                 "dataset": name,
                 "method": method,

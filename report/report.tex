@@ -1,0 +1,693 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Polices, mise en page, couleurs
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{libertinus}
+\usepackage[scaled=0.88]{helvet}
+\usepackage[a4paper,top=1.70cm,bottom=1.55cm,left=1.95cm,right=1.95cm,headsep=0.38cm,footskip=0.65cm]{geometry}
+
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{teal}{HTML}{1B7F5A}
+\definecolor{coral}{HTML}{B33A3A}
+\definecolor{gold}{HTML}{B8860B}
+\definecolor{mist}{HTML}{F3F7FA}
+\definecolor{line}{HTML}{D8E0E8}
+\definecolor{muted}{HTML}{5D6B80}
+\definecolor{themeblue}{RGB}{0,51,102}
+\definecolor{themegray}{RGB}{80,80,80}
+
+\hypersetup{
+  pdftitle={Motion X-Ray : comparaison des méthodes locales et globales d'estimation du mouvement},
+  pdfauthor={Mohamed Ait Abbou et Yahya Berg},
+  pdfsubject={Vision par ordinateur — Projet 3}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.22em}
+\renewcommand{\arraystretch}{1.02}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+
+% ---------------------------------------------------------------------------
+% En-tête / pied de page
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\sffamily\scriptsize\color{muted}MOTION X-RAY \textperiodcentered\ PROJET 3}
+\fancyhead[R]{\sffamily\scriptsize\color{muted}FLOT OPTIQUE LOCAL VS GLOBAL}
+\fancyfoot[C]{\sffamily\scriptsize\color{muted}\thepage}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\sffamily\scriptsize\color{muted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% ---------------------------------------------------------------------------
+% Style des sections
+% ---------------------------------------------------------------------------
+\newcommand{\secnum}[1]{%
+  \begingroup\setlength{\fboxsep}{3.5pt}%
+  \colorbox{teal}{\textcolor{white}{\sffamily\bfseries #1}}%
+  \endgroup}
+
+\titleformat{\section}[block]
+  {\sffamily\large\bfseries\color{ink}}
+  {\secnum{\thesection}}{0.55em}{}
+  [\vspace{1pt}{\color{teal!35}\rule{\linewidth}{0.8pt}}]
+\titlespacing*{\section}{0pt}{0.75ex plus .1ex}{0.25ex}
+
+\titleformat{\subsection}
+  {\sffamily\normalsize\bfseries\color{teal}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.7ex plus .1ex}{0.15ex}
+
+% ---------------------------------------------------------------------------
+% Boîtes et aides pour les tableaux
+% ---------------------------------------------------------------------------
+\newtcolorbox{keybox}[1][Idée clé]{
+  enhanced, colback=teal!5, colframe=teal!5, boxrule=0pt, arc=2pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  borderline west={2.2pt}{0pt}{teal},
+  title={\sffamily\bfseries\small\color{teal}#1},
+  coltitle=teal, fonttitle=\sffamily\bfseries\small,
+  attach title to upper, after title={\par\vspace{2pt}},
+}
+
+\newtcolorbox{takebox}[1][Recommandation]{
+  enhanced, colback=coral!5, colframe=coral!5, boxrule=0pt, arc=2pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  borderline west={2.2pt}{0pt}{coral},
+  title={\sffamily\bfseries\small\color{coral}#1},
+  coltitle=coral, fonttitle=\sffamily\bfseries\small,
+  attach title to upper, after title={\par\vspace{2pt}},
+}
+
+\newcommand{\best}[1]{\textbf{\textcolor{teal}{#1}}}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,sf,color=teal},
+  labelsep=period,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+\crefname{figure}{Fig.}{Fig.}
+\crefname{table}{Tableau}{Tableaux}
+\crefname{section}{section}{sections}
+
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------------------
+\begin{document}
+
+% ===========================================================================
+% PAGE DE GARDE
+% ===========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{0.15cm}
+
+\begin{minipage}[c]{0.44\textwidth}
+  \centering
+  \includegraphics[height=2.1cm]{logo_fst.png}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.30\textwidth}
+  \centering
+  \includegraphics[height=1.95cm]{logo_uca.png}
+\end{minipage}
+
+\vspace{0.75cm}
+
+{\sffamily\bfseries\large\color{themeblue} UNIVERSITÉ CADI AYYAD}\\[0.12cm]
+{\sffamily\color{themegray} Faculté des Sciences et Techniques --- Marrakech}\\[1.0cm]
+
+{\color{themeblue}\rule{0.82\textwidth}{0.9pt}}\\[0.45cm]
+{\sffamily\bfseries\Large\color{themeblue} RAPPORT DE PROJET}\\[0.15cm]
+{\sffamily\large\color{themegray} Module : Vision par ordinateur}\\[0.45cm]
+{\color{themeblue}\rule{0.82\textwidth}{0.9pt}}\\[0.85cm]
+
+{\sffamily\bfseries\fontsize{30}{34}\selectfont\color{themeblue} Motion X-Ray}\\[0.35cm]
+{\sffamily\Large\color{themegray} Comparaison des méthodes locales et globales\\[0.10cm]
+d'estimation du mouvement}\\[0.35cm]
+{\itshape\large Lucas--Kanade vs Horn--Schunck : précision, robustesse et coût}\\[1.2cm]
+
+\begin{minipage}[t]{0.48\textwidth}
+  \raggedright
+  {\sffamily\bfseries\large\color{themeblue} Réalisé par :}\\[0.35cm]
+  {\large Mohamed Ait Abbou}\\[0.12cm]
+  {\large Yahya Berg}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.40\textwidth}
+  \raggedleft
+  {\sffamily\bfseries\large\color{themeblue} Encadré par :}\\[0.35cm]
+  {\large Pr. Amir Laila}
+\end{minipage}
+
+\vfill
+
+{\color{themeblue}\rule{0.55\textwidth}{0.6pt}}\\[0.35cm]
+{\sffamily\bfseries\color{themegray} Année universitaire 2025--2026}\\[0.12cm]
+{\sffamily\small\color{themegray} 15 décembre 2026}
+
+\end{titlepage}
+
+% ===========================================================================
+% RÉSUMÉ
+% ===========================================================================
+\begin{tcolorbox}[colback=mist, colframe=mist, boxrule=0pt, arc=2pt,
+                  left=11pt, right=11pt, top=8pt, bottom=8pt]
+{\sffamily\bfseries\small\color{teal}RÉSUMÉ}\par\vspace{2pt}
+{\small
+Nous comparons deux méthodes classiques de flot optique dense : Horn--Schunck
+(HS, lissage global) et Lucas--Kanade (LK, flot local constant), avec une
+extension pyramidale pour LK. Sur un pipeline partagé (prétraitement, masque GT,
+métriques, hyperparamètres figés), nous évaluons une paire synthétique, trois
+scènes Middlebury, une déformation non rigide connue et six niveaux de bruit.
+HS est légèrement meilleur sur faible mouvement régulier (RubberWhale 0,439\,px
+contre 0,473\,px). LK pyramidal domine sur grand mouvement (Venus 0,978 contre
+2,172\,px ; Grove3 1,270 contre 2,569\,px) et sur déformation non rigide
+(0,694 contre 0,892\,px). LK résiste mieux au bruit fort (2,235 contre
+2,889\,px à $\sigma=0{,}15$). HS est 17--85$\times$ plus lent : le choix
+dépend du mouvement et du budget de latence.
+\par}
+\end{tcolorbox}
+
+% ===========================================================================
+\section{Introduction}
+% ===========================================================================
+Étant données deux images $I_0$ et $I_1$, le flot optique associe à chaque
+pixel un déplacement $(u,v)$ tel que
+\begin{equation}
+  I_1(x+u,\;y+v) \;\approx\; I_0(x,y).
+  \label{eq-constancy}
+\end{equation}
+C'est l'hypothèse de \emph{constance de la luminosité}. La linéarisation de
+\cref{eq-constancy} donne la contrainte classique
+\begin{equation}
+  I_x u + I_y v + I_t = 0,
+  \label{eq-ofc}
+\end{equation}
+où $I_x$, $I_y$ sont les gradients spatiaux et $I_t$ la différence temporelle.
+L'équation~\eqref{eq-ofc} est une équation pour deux inconnues. Le long d'un
+bord rectiligne, de nombreux déplacements la satisfont : c'est le
+\emph{problème de l'ouverture}.
+
+Deux réponses classiques ajoutent des a priori différents. \textbf{Horn--Schunck}
+(HS) suppose que le champ de flot est lisse partout et résout un problème
+variationnel global \cite{horn1981}. \textbf{Lucas--Kanade} (LK) suppose que le
+flot est constant dans une petite fenêtre et résout un système local aux
+moindres carrés \cite{lucas1981}. Les deux restent des références, et les deux
+échouent de manière caractéristique.
+
+Nous posons trois questions. \emph{Précision :} quelle méthode prédit le mieux
+les vecteurs réels ? \emph{Robustesse :} que se passe-t-il avec un grand
+mouvement, du bruit et un objet non rigide ? \emph{Coût :} combien de temps
+prend un champ de flot ? Pour y répondre, nous utilisons un seul pipeline de
+prétraitement, un seul protocole de vérité terrain, un seul jeu de métriques,
+et des hyperparamètres réglés sur la paire synthétique puis figés.
+
+\begin{keybox}[Apports]
+\begin{itemize}[leftmargin=1.1em,itemsep=0pt,topsep=0pt]
+  \item Comparaison contrôlée HS/LK sur données synthétiques et réelles.
+  \item LK pyramidal grossier--fin pour des déplacements jusqu'à 18,6\,px.
+  \item Test non rigide à vérité terrain exacte + étude du bruit + temps mesurés.
+\end{itemize}
+\end{keybox}
+
+La réponse courte est qu'il n'y a pas de gagnant universel. HS est un lisseur
+global : il est légèrement meilleur sur un petit mouvement régulier, mais il est
+17 à 85 fois plus lent et il aplatit les déformations. LK pyramidal est le choix
+pratique pour les grands mouvements et les objets non rigides, et LK simple
+résiste mieux au bruit fort.
+
+% ===========================================================================
+\section{Rappels et métriques}
+% ===========================================================================
+\subsection{Constance de la luminosité et problème de l'ouverture}
+L'équation~\eqref{eq-ofc} ne contraint que la composante du mouvement le long
+du gradient d'intensité. La composante perpendiculaire est invisible. Un coin
+ou une zone texturée contraint les deux composantes ; une région uniforme n'en
+contraint aucune. HS et LK résolvent cette ambiguïté avec des a priori
+différents : lissage global contre constance locale.
+
+\subsection{Métriques d'évaluation}
+Pour un flot prédit $(u,v)$ et une vérité terrain $(u^*,v^*)$, l'\emph{erreur
+au point d'arrivée} (EPE, \emph{end-point error}) vaut
+\begin{equation}
+  \mathrm{EPE} = \sqrt{(u-u^*)^2 + (v-v^*)^2}
+  \quad\text{pixels},
+  \label{eq-epe}
+\end{equation}
+moyennée sur tous les pixels valides. Plus la valeur est faible, mieux c'est.
+Une prédiction nulle sur un mouvement réel de $(2,1)$\,px donne
+$\mathrm{EPE}=\sqrt{5}=2{,}236$\,px, ce qui constitue un contrôle utile.
+
+L'EPE mélange direction et amplitude. L'\emph{erreur angulaire} isole la
+direction avec la convention de Barron \cite{barron1994} :
+\begin{equation}
+  \theta = \arccos\!\left(
+  \frac{1+u u^*+v v^*}
+       {\sqrt{1+u^2+v^2}\,\sqrt{1+u^{*2}+v^{*2}}}
+  \right).
+  \label{eq-angular}
+\end{equation}
+Le $+1$ évite une division par zéro pour les vecteurs nuls. Enfin, le
+\emph{taux de mauvais pixels} est le pourcentage de pixels tels que
+$\mathrm{EPE}>3$\,px. Il expose les valeurs aberrantes qu'une moyenne peut
+masquer. Les temps sont reportés en millisecondes par paire d'images.
+
+% ===========================================================================
+\section{Méthode utilisée}
+% ===========================================================================
+\subsection{Horn--Schunck : lissage global}
+HS minimise
+\begin{equation}
+  E(u,v)=\sum_{\Omega}\bigl(I_xu+I_yv+I_t\bigr)^2
+  +\alpha^2\sum_{\Omega}\bigl(|\nabla u|^2+|\nabla v|^2\bigr),
+  \label{eq-hs}
+\end{equation}
+où $\alpha$ contrôle le lissage. Les équations d'Euler--Lagrange conduisent à
+la mise à jour par point fixe
+\begin{align}
+  \bar u &= K*u, \qquad \bar v=K*v, \\
+  u &= \bar u - \frac{I_x(I_x\bar u+I_y\bar v+I_t)}
+                     {\alpha^2+I_x^2+I_y^2}, \\
+  v &= \bar v - \frac{I_y(I_x\bar u+I_y\bar v+I_t)}
+                     {\alpha^2+I_x^2+I_y^2},
+  \label{eq-hs-update}
+\end{align}
+avec $K$ un noyau de moyenne $3\times3$ et $*$ la convolution. Nous utilisons
+$\alpha=0{,}02$ et 200 itérations. Comme les images sont normalisées dans
+$[0,1]$, $\alpha=0{,}02$ joue le rôle de la valeur $5$ des images codées sur
+$[0,255]$. Un grand $\alpha$ lisse trop et contracte le champ ; un petit
+$\alpha$ est bruité.
+
+\subsection{Lucas--Kanade : flot local constant}
+Dans une fenêtre $\mathcal{W}$, nous supposons un seul $(u,v)$. Empiler
+\eqref{eq-ofc} pour chaque pixel donne un système surdéterminé, résolu par les
+équations normales
+\begin{equation}
+  \begin{bmatrix} S_{xx} & S_{xy}\\ S_{xy} & S_{yy}\end{bmatrix}
+  \begin{bmatrix} u\\v\end{bmatrix}
+  =
+  \begin{bmatrix} -S_{xt}\\-S_{yt}\end{bmatrix},
+  \qquad
+  \begin{aligned}
+    S_{xx}&=\textstyle\sum_{\mathcal W}I_x^2, &
+    S_{xy}&=\textstyle\sum_{\mathcal W}I_xI_y,\\
+    S_{yy}&=\textstyle\sum_{\mathcal W}I_y^2, &
+    S_{xt}&=\textstyle\sum_{\mathcal W}I_xI_t,\\
+    S_{yt}&=\textstyle\sum_{\mathcal W}I_yI_t. &&
+  \end{aligned}
+  \label{eq-lk}
+\end{equation}
+Le déterminant $\Delta=S_{xx}S_{yy}-S_{xy}^2$ mesure la texture. Si $\Delta$
+est trop petit (région uniforme ou bord rectiligne), le système est mal
+conditionné et nous posons $(u,v)=(0,0)$. Nous utilisons une fenêtre
+$15\times15$.
+
+\subsection{Lucas--Kanade pyramidal}
+La linéarisation de \eqref{eq-ofc} n'est valide que pour de petits déplacements.
+Nous construisons une pyramide gaussienne à trois niveaux, résolvons LK au
+niveau le plus grossier, recalons $I_1$ avec l'estimation courante, puis
+résolvons le résidu à chaque niveau plus fin. Un mouvement de 9\,px devient
+environ 2,25\,px à demi-résolution et 1,1\,px au quart de la résolution. C'est
+le LK pyramidal classique de Bouguet \cite{bouguet2001} et Baker--Matthews
+\cite{baker2004}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.60\linewidth]{fig_partb_concept.png}
+  \caption{Même image, deux a priori : LK (fenêtre $15\times15$, local) vs HS (champ lisse global). Local = détail mais zones uniformes aveugles ; global = champ complet mais frontières lissées.}
+  \label{fig-concept}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Les trois méthodes (même prétraitement).}
+  \label{tab-methods}
+  \begin{tabular}{@{}p{2.0cm}p{4.2cm}p{4.0cm}p{4.2cm}@{}}
+    \toprule
+    \textbf{Méthode} & \textbf{A priori} & \textbf{Force} & \textbf{Faiblesse}\\
+    \midrule
+    HS & Lissage global ($\alpha$) & Champ complet ; stable sur un petit mouvement régulier & Lent ; lisse trop les frontières et les déformations\\
+    LK & Flot constant dans une fenêtre $15\times15$ & Rapide ; suit le détail local & Échoue sur les zones uniformes et au-delà de $\sim$1\,px\\
+    LK + pyramide & Même a priori local, du grossier au fin & Gère les grands mouvements ; reste rapide & Plus de paramètres ; peut propager les erreurs grossières\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Conception}
+% ===========================================================================
+L'implémentation est un pipeline reproductible plutôt qu'un script monolithique.
+Les images sont chargées et normalisées une seule fois
+(\texttt{src/preprocessing.py}), les gradients sont calculés une seule fois
+(\texttt{src/gradients.py}), et les deux estimateurs reçoivent exactement les
+mêmes tableaux. Chaque estimateur renvoie un champ de flot de même convention
+$(H,W,2)$, donc les métriques, les cartes d'erreur et les figures sont
+indépendantes de la méthode. La vérité terrain reste dans \texttt{evaluation/}
+et n'est jamais transmise à un algorithme. Les expériences sont des points
+d'entrée séparés qui écrivent des tableaux CSV et des champs de flot ; chaque
+figure du rapport est régénérée à partir de ces artefacts. Cette séparation
+garde la comparaison contrôlée : modifier un estimateur ne peut pas modifier
+silencieusement le prétraitement ou le score de l'autre.
+
+\begin{keybox}[Pipeline]
+\centering\small
+images $\rightarrow$ niveaux de gris + flou $\rightarrow$ $(I_x,I_y,I_t)$
+$\rightarrow$ \{HS \ \textbar\ LK \ \textbar\ LK pyramide\}
+$\rightarrow$ flot $(u,v)$ $\rightarrow$ EPE / AE / mauvais pixels
+$\rightarrow$ tableaux + figures
+\end{keybox}
+
+% ===========================================================================
+\section{Description de la méthodologie}
+% ===========================================================================
+\subsection{Données}
+Nous utilisons une paire synthétique et trois scènes Middlebury
+\cite{baker2011}. La paire synthétique a un mouvement réel constant de
+$(2,1)$\,px. RubberWhale présente un faible mouvement ; Venus contient des
+déplacements jusqu'à 9,4\,px ; Grove3 est la scène la plus difficile, avec des
+vitesses jusqu'à 18,6\,px. Le \cref{tab-data} résume les cas.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Jeux de données (vitesses sur pixels GT valides).}
+  \label{tab-data}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Jeu de données} & \textbf{Taille} & \textbf{Vitesse moyenne} & \textbf{Vitesse max} & \textbf{Rôle}\\
+    \midrule
+    Synthétique  & $256\times256$ & 2,24\,px & 2,24\,px & mouvement constant\\
+    RubberWhale  & $584\times388$ & 1,26\,px & 4,62\,px & faible mouvement\\
+    Venus        & $420\times380$ & 3,80\,px & 9,38\,px & grand mouvement\\
+    Grove3       & $640\times480$ & 3,91\,px & 18,61\,px & mouvement complexe\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Prétraitement.}
+Niveaux de gris ($0{,}299R+0{,}587G+0{,}114B$), normalisation dans $[0,1]$,
+filtre gaussien $\sigma=1{,}5$. HS et LK reçoivent les mêmes tableaux.
+
+\paragraph{Vérité terrain et masque.}
+La vérité synthétique est analytique ; celle de Middlebury est lue en
+\texttt{.flo}. Les quelques vecteurs corrompus (proches de $10^9$) sont exclus
+des métriques ; le masque n'est jamais donné aux algorithmes.
+
+\paragraph{Hyperparamètres.}
+Réglés sur la paire synthétique puis figés : HS $\alpha=0{,}02$, 200 itérations ;
+LK fenêtre $15$ ; pyramide 3 niveaux. Le balayage HS retient $\alpha=0{,}02$
+(0,156\,px) ; $\alpha=0{,}05$ lisse trop (1,200\,px) et $\alpha=0{,}5$ annule
+presque le flot. Une fenêtre LK de $31$ était légèrement meilleure en synthétique
+(0,311 contre 0,331\,px), mais nous gardons $15$ pour éviter de mélanger des
+mouvements différents.
+
+\paragraph{Temps de calcul.}
+Mesure sur une seule machine (Python 3.14, NumPy/SciPy) : un appel de préchauffage,
+puis médiane de trois exécutions. Les temps du rapport/deck proviennent de cette
+même session.
+
+% ===========================================================================
+\section{Interprétation des résultats}
+% ===========================================================================
+Le \cref{tab-main} reporte la précision, l'erreur angulaire, le taux de mauvais
+pixels et le temps de calcul pour toutes les méthodes et tous les jeux de
+données. Le \cref{fig-synthetic} montre le flot synthétique et les cartes
+d'erreur ; le \cref{fig-real} montre les scènes réelles.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Comparaison principale (EPE/AE plus bas = mieux ; mauvais pixels = EPE $>3$\,px ; temps = médiane de 3 exécutions). Meilleure EPE en \textcolor{teal}{gras}.}
+  \label{tab-main}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    \textbf{Jeu de données} & \textbf{Méthode} & \textbf{EPE (px)} & \textbf{AE ($^\circ$)} & \textbf{Mauvais (\%)} & \textbf{Temps (ms)}\\
+    \midrule
+    \multirow{3}{*}{Synthétique}
+      & LK            & 0,331 & 3,03 & 0,0 & 20\\
+      & LK + pyramide & \best{0,059} & \best{0,98} & 0,0 & 74\\
+      & HS            & 0,156 & 2,27 & 0,0 & 1450\\
+    \midrule
+    \multirow{3}{*}{RubberWhale}
+      & LK            & 0,473 & 14,46 & 1,5 & 65\\
+      & LK + pyramide & 0,491 & 15,08 & 2,0 & 270\\
+      & HS            & \best{0,439} & \best{13,28} & \best{0,9} & 4884\\
+    \midrule
+    \multirow{3}{*}{Venus}
+      & LK            & 2,006 & 25,42 & 26,7 & 41\\
+      & LK + pyramide & \best{0,978} & \best{14,02} & \best{8,4} & 195\\
+      & HS            & 2,172 & 24,03 & 31,2 & 3508\\
+    \midrule
+    \multirow{3}{*}{Grove3}
+      & LK            & 1,840 & 18,01 & 22,1 & 93\\
+      & LK + pyramide & \best{1,270} & \best{10,83} & \best{12,5} & 396\\
+      & HS            & 2,569 & 23,35 & 29,5 & 6720\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.76\linewidth]{fig_partb_synthetic.png}
+  \caption{Paire synthétique ($(2,1)$\,px). Haut : flot codé couleur (flèches agrandies). Bas : EPE par pixel (échelle commune). LK+pyramide meilleur.}
+  \label{fig-synthetic}
+\end{figure}
+
+\paragraph{Paire synthétique.}
+Les trois méthodes sont précises sur un mouvement constant de 2,24\,px. LK
+pyramidal est le meilleur (0,059\,px), HS est second (0,156\,px) et LK simple
+troisième (0,331\,px). Les cartes d'erreur montrent que le résidu se concentre
+sur les bords et les textures, là où la linéarisation et l'hypothèse de fenêtre
+sont mises à l'épreuve.
+
+\paragraph{RubberWhale : faible mouvement.}
+HS gagne légèrement : 0,439\,px contre 0,473\,px pour LK et 0,491\,px pour LK
+pyramidal. Les écarts sont faibles, mais HS a aussi le plus faible taux de
+mauvais pixels (0,9\%). Sur un mouvement faible et régulier, l'a priori global
+est bien adapté.
+
+\paragraph{Venus : grand mouvement.}
+Venus révèle la limite de Taylor. LK simple et HS échouent tous les deux autour
+de 2\,px d'EPE (2,006 et 2,172), avec 26,7\% et 31,2\% de mauvais pixels. LK
+pyramidal descend à 0,978\,px et 8,4\% de mauvais pixels. Au quart de la
+résolution, 9,4\,px devient environ 1,2\,px, ce que la linéarisation locale sait
+gérer.
+
+\paragraph{Grove3 : mouvement complexe.}
+Le même schéma est plus marqué. LK pyramidal atteint 1,270\,px et 12,5\% de
+mauvais pixels ; LK simple donne 1,840\,px ; HS donne 2,569\,px. Le terme de
+lissage global ne peut pas représenter les discontinuités de mouvement entre
+les arbres et le ciel.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.80\linewidth]{fig_partb_real.png}
+  \caption{Scènes réelles. Haut : RubberWhale, faible mouvement (HS légèrement meilleur). Bas : Venus, grand mouvement (LK+pyramide gagne ; LK/HS échouent). Flèches agrandies.}
+  \label{fig-real}
+\end{figure}
+
+\paragraph{Robustesse au bruit.}
+Le \cref{tab-noise} ajoute un bruit gaussien aux deux images avant le
+prétraitement. HS est meilleur à faible bruit, mais LK prend l'avantage entre
+$\sigma=0{,}02$ et $0{,}05$. À $\sigma=0{,}15$, LK atteint 2,235\,px et 18,1\%
+de mauvais pixels, tandis que HS atteint 2,889\,px et 43,0\%. Le couplage
+global de HS propage les gradients bruités dans toute l'image ; la moyenne
+locale et le repli à zéro de LK sont plus tolérants.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Bruit sur la paire synthétique (EPE en px, mauvais pixels en \%). HS gagne à faible bruit, LK à fort bruit.}
+  \label{tab-noise}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    \textbf{Bruit $\sigma$} & \textbf{EPE HS} & \textbf{EPE LK} & \textbf{HS mauvais (\%)} & \textbf{LK mauvais (\%)}\\
+    \midrule
+    0,00 & \best{0,156} & 0,331 & 0,0 & 0,0\\
+    0,01 & \best{0,329} & 0,418 & 0,0 & 0,0\\
+    0,02 & \best{0,608} & 0,617 & 0,0 & 0,0\\
+    0,05 & 1,513 & \best{1,391} & 3,8 & \best{2,6}\\
+    0,10 & 2,477 & \best{2,034} & 30,3 & \best{11,8}\\
+    0,15 & 2,889 & \best{2,235} & 43,0 & \best{18,1}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Coût de calcul.}
+Le \cref{tab-main} rend le compromis explicite. HS nécessite 1,45\,s sur la
+petite paire synthétique et 3,5 à 6,7\,s sur les scènes réelles. LK simple
+nécessite 20 à 93\,ms, et LK pyramidal 74 à 396\,ms. HS est donc 72 à 85 fois
+plus lent que LK simple et 17 à 20 fois plus lent que LK pyramidal. L'écart
+vient de 200 itérations sur l'image entière, contre quelques filtres de moyenne
+et une résolution $2\times2$ par pixel.
+
+\subsection{Déformation non rigide}
+Le sujet demande comment les méthodes se comportent sur un objet non rigide.
+Un jouet qui bouge reste rigide ; nous déformons donc une vraie photo de Grove3
+avec un champ connu :
+\begin{equation}
+  u(x,y)=3\sin\!\left(\frac{2\pi y}{110}\right),\qquad
+  v(x,y)=3\sin\!\left(\frac{2\pi x}{110}+\frac{\pi}{3}\right),
+  \label{eq-deform}
+\end{equation}
+avec des amplitudes en pixels et une longueur d'onde de 110\,px. La seconde
+image est obtenue par interpolation cubique, donc la vérité terrain est exacte.
+Il s'agit d'un test de déformation contrôlé, pas d'un objet réel en mouvement ;
+il isole l'effet de l'a priori de lissage.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.74\linewidth]{fig_partb_nonrigid.png}
+  \caption{Test non rigide (déformation sinusoïdale connue). LK (0,69\,px) suit mieux la déformation que HS (0,89\,px), qui lisse l'onde.}
+  \label{fig-nonrigid}
+\end{figure}
+
+LK atteint 0,694\,px d'EPE, 10,0$^\circ$ d'erreur angulaire et 1,3\% de mauvais
+pixels. HS atteint 0,892\,px, 10,3$^\circ$ et 2,0\%. L'écart n'est pas
+spectaculaire, mais il est cohérent avec l'image qualitative : le terme de
+lissage global aplatit l'onde sinusoïdale, tandis que les fenêtres locales s'y
+adaptent. Les deux méthodes partagent encore un plancher d'erreur d'environ
+0,7\,px, causé par l'interpolation et par les zones uniformes où LK n'a pas de
+texture et renvoie zéro. C'est la preuve la plus claire que le choix de l'a
+priori compte pour la déformation, pas seulement pour la vitesse.
+
+\subsection{Discussion}
+\paragraph{Précision.}
+HS est le meilleur choix pour un mouvement faible et régulier (RubberWhale
+0,439\,px). Il remplit les zones uniformes avec des vecteurs plausibles et
+produit un champ complet. LK pyramidal est le meilleur choix quand le mouvement
+est grand (Venus 0,978\,px, Grove3 1,270\,px) ou quand l'objet se déforme
+(0,694\,px). LK simple est une référence solide et très rapide quand le
+mouvement est faible et que la texture est présente.
+
+\paragraph{Robustesse.}
+Les trois tests de robustesse pointent dans des directions différentes. Un
+grand mouvement casse LK simple et HS ; la pyramide corrige cela. La déformation
+non rigide favorise LK. Un bruit fort favorise LK. Un bruit faible et les zones
+uniformes favorisent HS. Aucune méthode n'est robuste à tout.
+
+\paragraph{Coût.}
+HS est 17 à 85 fois plus lent que LK. Si la latence compte, il est difficile à
+justifier ; LK pyramidal coûte 3--4$\times$ plus que LK simple mais reste bien
+sous HS.
+
+\paragraph{Limites.}
+Seulement trois scènes Middlebury et une paire synthétique : pas de
+généralisation automatique. Les hyperparamètres sont réglés sur la synthèse
+(pour éviter le sur-apprentissage), ce qui peut pénaliser HS. Pas d'occultations,
+de changements d'illumination ni de bruit non gaussien. Les temps dépendent de
+l'implémentation (un HS compilé/GPU serait plus rapide). Le test non rigide est
+une déformation contrôlée, pas un objet filmé.
+
+\begin{takebox}[Recommandation pratique]
+Utiliser HS quand le mouvement est faible et régulier, que la scène contient de
+grandes zones uniformes et que la latence n'est pas critique. Utiliser LK
+pyramidal quand le mouvement est grand, que l'objet se déforme ou que le budget
+de temps est serré. Utiliser LK simple seulement quand le mouvement est faible
+et que la vitesse est la priorité.
+\end{takebox}
+
+% ===========================================================================
+\section{Conclusion}
+% ===========================================================================
+Nous avons comparé Horn--Schunck et Lucas--Kanade avec un protocole partagé. HS
+convient aux mouvements faibles et réguliers, mais il est lent et lisse trop les
+mouvements grands ou non rigides. LK simple est rapide mais échoue sur les
+grands mouvements ; LK pyramidal gagne sur les séquences à grand mouvement et
+non rigides, et LK résiste mieux au bruit fort. Le bon choix dépend de la
+scène : il faut préciser la plage de mouvement, le niveau de bruit et le budget
+de latence plutôt que déclarer un gagnant unique.
+
+% ---------------------------------------------------------------------------
+% Références
+% ---------------------------------------------------------------------------
+\begingroup
+\scriptsize
+\setlength{\itemsep}{-1pt}
+\setlength{\parsep}{0pt}
+\begin{thebibliography}{9}
+
+\bibitem{horn1981}
+B.~K.~P. Horn and B.~G. Schunck.
+\newblock Determining optical flow.
+\newblock \emph{Artificial Intelligence}, 17(1--3):185--203, 1981.
+
+\bibitem{lucas1981}
+B.~D. Lucas and T.~Kanade.
+\newblock An iterative image registration technique with an application to
+stereo vision.
+\newblock In \emph{Proc. IJCAI}, pages 674--679, 1981.
+
+\bibitem{barron1994}
+J.~L. Barron, D.~J. Fleet, and S.~S. Beauchemin.
+\newblock Performance of optical flow techniques.
+\newblock \emph{International Journal of Computer Vision}, 12(1):43--77, 1994.
+
+\bibitem{baker2004}
+S.~Baker and I.~Matthews.
+\newblock Lucas--Kanade 20 years on: A unifying framework.
+\newblock \emph{International Journal of Computer Vision}, 56(3):221--255, 2004.
+
+\bibitem{bouguet2001}
+J.-Y. Bouguet.
+\newblock Pyramidal implementation of the affine Lucas--Kanade feature tracker.
+\newblock Technical report, Intel Corporation, 2001.
+
+\bibitem{baker2011}
+S.~Baker, D.~Scharsstein, J.~P. Lewis, S.~Roth, M.~J. Black, and R.~Szeliski.
+\newblock A database and evaluation methodology for optical flow.
+\newblock \emph{International Journal of Computer Vision}, 92(1):1--31, 2011.
+
+\bibitem{sun2010}
+D.~Sun, S.~Roth, and M.~J. Black.
+\newblock Secrets of optical flow estimation and their principles.
+\newblock In \emph{Proc. CVPR}, pages 2432--2439, 2010.
+
+\bibitem{fleet2006}
+D.~J. Fleet and Y.~Weiss.
+\newblock Optical flow estimation.
+\newblock In \emph{Handbook of Mathematical Models in Computer Vision},
+pages 237--257. Springer, 2006.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

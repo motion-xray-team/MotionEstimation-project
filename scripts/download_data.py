@@ -1,4 +1,4 @@
-"""Download two Middlebury optical-flow scenes (images + ground truth).
+"""Download the Middlebury optical-flow scenes used in the report.
 
 Middlebury is the reference benchmark for optical flow. For each scene we get:
 
@@ -18,7 +18,7 @@ Why we download in a script instead of committing the images
 ------------------------------------------------------------
 The two archives weigh 33 MB + 13 MB. Git is not made for big binary files,
 and the teacher's machine can regenerate them with one command. The report
-will cite the source (vision.middlebury.edu/flow/data).
+cites the source (vision.middlebury.edu/flow/data).
 """
 
 import argparse
@@ -47,8 +47,8 @@ AVAILABLE = (
     "Venus",
 )
 
-# Two scenes are enough for the report: one small object, one large motion.
-DEFAULT_SCENES = ("RubberWhale", "Venus")
+# Three scenes cover the report: small motion, large motion, complex motion.
+DEFAULT_SCENES = ("RubberWhale", "Venus", "Grove3")
 
 
 def download(url, path):
