@@ -173,14 +173,14 @@ d'estimation du mouvement}\\[0.35cm]
 \begin{minipage}[t]{0.40\textwidth}
   \raggedleft
   {\sffamily\bfseries\large\color{themeblue} Encadré par :}\\[0.35cm]
-  {\large Pr. Amir Laila}
+  {\large Pr. Laila AMIR}
 \end{minipage}
 
 \vfill
 
 {\color{themeblue}\rule{0.55\textwidth}{0.6pt}}\\[0.35cm]
 {\sffamily\bfseries\color{themegray} Année universitaire 2026--2027}\\[0.12cm]
-{\sffamily\small\color{themegray} 14 décembre 2026}
+{\sffamily\small\color{themegray} 15 décembre 2026}
 
 \end{titlepage}
 
@@ -193,7 +193,7 @@ d'estimation du mouvement}\\[0.35cm]
 {\small
 Nous comparons deux méthodes classiques de flot optique dense : Horn--Schunck
 (HS, lissage global) et Lucas--Kanade (LK, flot local constant), avec une
-extension pyramidale pour LK. Sur un pipeline partagé (prétraitement, masque GT,
+extension pyramidale pour LK. Sur une chaîne de traitement partagée (prétraitement, masque GT,
 métriques, hyperparamètres figés), nous évaluons une paire synthétique, trois
 scènes Middlebury, une déformation non rigide connue et six niveaux de bruit.
 HS est légèrement meilleur sur faible mouvement régulier (RubberWhale 0,439\,px
@@ -215,7 +215,7 @@ pixel un déplacement $(u,v)$ tel que
   \label{eq-constancy}
 \end{equation}
 C'est l'hypothèse de \emph{constance de la luminosité}. La linéarisation de
-l'équation~\eqref{eq-constancy} donne la contrainte classique
+\cref{eq-constancy} donne la contrainte classique
 \begin{equation}
   I_x u + I_y v + I_t = 0,
   \label{eq-ofc}
@@ -235,7 +235,7 @@ moindres carrés \cite{lucas1981}. Les deux restent des références, et les deu
 Nous posons trois questions. \emph{Précision :} quelle méthode prédit le mieux
 les vecteurs réels ? \emph{Robustesse :} que se passe-t-il avec un grand
 mouvement, du bruit et un objet non rigide ? \emph{Coût :} combien de temps
-prend un champ de flot ? Pour y répondre, nous utilisons un seul pipeline de
+prend un champ de flot ? Pour y répondre, nous utilisons une seule chaîne de
 prétraitement, un seul protocole de vérité terrain, un seul jeu de métriques,
 et des hyperparamètres réglés sur la paire synthétique puis figés.
 
@@ -247,11 +247,10 @@ et des hyperparamètres réglés sur la paire synthétique puis figés.
 \end{itemize}
 \end{keybox}
 
-La réponse courte est qu'il n'y a pas de gagnant universel. HS est un lisseur
-global : il est légèrement meilleur sur un petit mouvement régulier, mais il est
-17 à 85 fois plus lent et il aplatit les déformations. LK pyramidal est le choix
-pratique pour les grands mouvements et les objets non rigides, et LK simple
-résiste mieux au bruit fort.
+Il n'y a pas de gagnant universel : HS est légèrement meilleur sur un petit
+mouvement régulier, mais 17 à 85 fois plus lent, et il aplatit les déformations ;
+LK pyramidal est le choix pratique pour les grands mouvements et les objets non
+rigides, tandis que LK simple résiste mieux au bruit fort.
 
 % ===========================================================================
 \section{Rappels et métriques}
@@ -265,7 +264,7 @@ différents : lissage global contre constance locale.
 
 \subsection{Métriques d'évaluation}
 Pour un flot prédit $(u,v)$ et une vérité terrain $(u^*,v^*)$, l'\emph{erreur
-au point d'arrivée} (EPE, \emph{end-point error}) vaut
+au point d'arrivée} (EPE) vaut
 \begin{equation}
   \mathrm{EPE} = \sqrt{(u-u^*)^2 + (v-v^*)^2}
   \quad\text{pixels},
@@ -288,6 +287,8 @@ Le $+1$ évite une division par zéro pour les vecteurs nuls. Enfin, le
 \emph{taux de mauvais pixels} est le pourcentage de pixels tels que
 $\mathrm{EPE}>3$\,px. Il expose les valeurs aberrantes qu'une moyenne peut
 masquer. Les temps sont reportés en millisecondes par paire d'images.
+L'EPE est moyennée sur \emph{toute l'image}, sans exclusion de bordure, et
+uniquement sur les pixels valides du masque.
 
 % ===========================================================================
 \section{Méthode utilisée}
@@ -350,8 +351,8 @@ le LK pyramidal classique de Bouguet \cite{bouguet2001} et Baker--Matthews
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.60\linewidth]{fig_partb_concept.png}
-  \caption{Même image, deux a priori : LK (fenêtre $15\times15$, local) vs HS (champ lisse global). Local = détail mais zones uniformes aveugles ; global = champ complet mais frontières lissées.}
+  \includegraphics[width=0.76\linewidth]{fig_partb_concept.png}
+  \caption{Même image, deux a priori : LK (fenêtre $15\times15$, version pyramidale ici) vs HS (champ lisse global). Local = détail mais zones uniformes aveugles ; global = champ complet mais frontières lissées.}
   \label{fig-concept}
 \end{figure}
 
@@ -374,7 +375,7 @@ le LK pyramidal classique de Bouguet \cite{bouguet2001} et Baker--Matthews
 % ===========================================================================
 \section{Conception}
 % ===========================================================================
-L'implémentation est un pipeline reproductible plutôt qu'un script monolithique.
+L'implémentation est une chaîne de traitement reproductible plutôt qu'un script monolithique.
 Les images sont chargées et normalisées une seule fois
 (\texttt{src/preprocessing.py}), les gradients sont calculés une seule fois
 (\texttt{src/gradients.py}), et les deux estimateurs reçoivent exactement les
@@ -387,7 +388,7 @@ figure du rapport est régénérée à partir de ces artefacts. Cette séparatio
 garde la comparaison contrôlée : modifier un estimateur ne peut pas modifier
 silencieusement le prétraitement ou le score de l'autre.
 
-\begin{keybox}[Pipeline]
+\begin{keybox}[Chaîne de traitement]
 \centering\small
 images $\rightarrow$ niveaux de gris + flou $\rightarrow$ $(I_x,I_y,I_t)$
 $\rightarrow$ \{HS \ \textbar\ LK \ \textbar\ LK pyramide\}
@@ -449,8 +450,8 @@ même session.
 % ===========================================================================
 Le \cref{tab-main} reporte la précision, l'erreur angulaire, le taux de mauvais
 pixels et le temps de calcul pour toutes les méthodes et tous les jeux de
-données. La \cref{fig-synthetic} montre le flot synthétique et les cartes
-d'erreur ; la \cref{fig-real} montre les scènes réelles.
+données. Le \cref{fig-synthetic} montre le flot synthétique et les cartes
+d'erreur ; le \cref{fig-real} montre les scènes réelles.
 
 \begin{table}[t]
   \centering
@@ -486,17 +487,20 @@ d'erreur ; la \cref{fig-real} montre les scènes réelles.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.76\linewidth]{fig_partb_synthetic.png}
-  \caption{Paire synthétique ($(2,1)$\,px). Haut : flot codé couleur (flèches agrandies). Bas : EPE par pixel (échelle commune). LK+pyramide meilleur.}
+  \includegraphics[width=0.86\linewidth]{fig_partb_synthetic.png}
+  \caption{Paire synthétique (mouvement vrai $(2,1)$\,px). En haut : flot superposé (couleurs) et flèches de déplacement agrandies $\times6$. En bas : erreur EPE par pixel, échelle commune $0$--$1{,}62$\,px sans saturation. LK + pyramide est le plus précis ; ce cas unique est complété par les trois scènes réelles du Tableau~\ref{tab-main}.}
   \label{fig-synthetic}
 \end{figure}
 
 \paragraph{Paire synthétique.}
 Les trois méthodes sont précises sur un mouvement constant de 2,24\,px. LK
 pyramidal est le meilleur (0,059\,px), HS est second (0,156\,px) et LK simple
-troisième (0,331\,px). Les cartes d'erreur montrent que le résidu se concentre
-sur les bords et les textures, là où la linéarisation et l'hypothèse de fenêtre
-sont mises à l'épreuve.
+troisième (0,331\,px). Les cartes d'erreur restent diffuses : pour LK simple,
+l'EPE des 25\% de pixels les moins texturés (0,345\,px) dépasse à peine celle
+des 25\% les plus texturés (0,313\,px). Une seule paire synthétique reste une preuve
+limitée : les conclusions s'appuient surtout sur les trois scènes réelles
+(Tableau~\ref{tab-main}), le test de bruit (Tableau~\ref{tab-noise}) et le test
+non rigide (Fig.~\ref{fig-nonrigid}).
 
 \paragraph{RubberWhale : faible mouvement.}
 HS gagne légèrement : 0,439\,px contre 0,473\,px pour LK et 0,491\,px pour LK
@@ -508,8 +512,8 @@ est bien adapté.
 Venus révèle la limite de Taylor. LK simple et HS échouent tous les deux autour
 de 2\,px d'EPE (2,006 et 2,172), avec 26,7\% et 31,2\% de mauvais pixels. LK
 pyramidal descend à 0,978\,px et 8,4\% de mauvais pixels. Au quart de la
-résolution, 9,4\,px devient environ 2,35\,px, ce que la linéarisation locale sait
-gérer.
+résolution, 9,4\,px devient environ 2,3\,px : c'est encore imparfait, mais
+suffisant pour ramener l'EPE sous 1\,px.
 
 \paragraph{Grove3 : mouvement complexe.}
 Le même schéma est plus marqué. LK pyramidal atteint 1,270\,px et 12,5\% de
@@ -519,15 +523,15 @@ les arbres et le ciel.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.80\linewidth]{fig_partb_real.png}
-  \caption{Scènes réelles. Haut : RubberWhale, faible mouvement (HS légèrement meilleur). Bas : Venus, grand mouvement (LK+pyramide gagne ; LK/HS échouent). Flèches agrandies.}
+  \includegraphics[width=0.86\linewidth]{fig_partb_real.png}
+  \caption{Scènes réelles. Haut : RubberWhale, faible mouvement (HS légèrement meilleur). Bas : Venus, grand mouvement (LK+pyramide gagne ; LK/HS échouent). Flot superposé et flèches agrandies.}
   \label{fig-real}
 \end{figure}
 
 \paragraph{Robustesse au bruit.}
 Le \cref{tab-noise} ajoute un bruit gaussien aux deux images avant le
-prétraitement. HS est meilleur à faible bruit, mais LK prend l'avantage entre
-$\sigma=0{,}02$ et $0{,}05$. À $\sigma=0{,}15$, LK atteint 2,235\,px et 18,1\%
+prétraitement. HS reste meilleur jusqu'à $\sigma=0{,}02$, mais LK prend
+l'avantage dès $\sigma=0{,}05$. À $\sigma=0{,}15$, LK atteint 2,235\,px et 18,1\%
 de mauvais pixels, tandis que HS atteint 2,889\,px et 43,0\%. Le couplage
 global de HS propage les gradients bruités dans toute l'image ; la moyenne
 locale et le repli à zéro de LK sont plus tolérants.
@@ -569,13 +573,13 @@ avec un champ connu :
   \label{eq-deform}
 \end{equation}
 avec des amplitudes en pixels et une longueur d'onde de 110\,px. La seconde
-image est obtenue par interpolation cubique, donc la vérité terrain est exacte.
-Il s'agit d'un test de déformation contrôlé, pas d'un objet réel en mouvement ;
-il isole l'effet de l'a priori de lissage.
+image est obtenue par interpolation cubique ; le champ de déplacement reste
+connu exactement. Il s'agit d'un test de déformation contrôlé, pas d'un objet
+réel en mouvement ; il isole l'effet de l'a priori de lissage.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.74\linewidth]{fig_partb_nonrigid.png}
+  \includegraphics[width=0.82\linewidth]{fig_partb_nonrigid.png}
   \caption{Test non rigide (déformation sinusoïdale connue). LK (0,69\,px) suit mieux la déformation que HS (0,89\,px), qui lisse l'onde.}
   \label{fig-nonrigid}
 \end{figure}
@@ -584,10 +588,9 @@ LK atteint 0,694\,px d'EPE, 10,0$^\circ$ d'erreur angulaire et 1,3\% de mauvais
 pixels. HS atteint 0,892\,px, 10,3$^\circ$ et 2,0\%. L'écart n'est pas
 spectaculaire, mais il est cohérent avec l'image qualitative : le terme de
 lissage global aplatit l'onde sinusoïdale, tandis que les fenêtres locales s'y
-adaptent. Les deux méthodes partagent encore un plancher d'erreur d'environ
-0,7\,px, causé par l'interpolation et par les zones uniformes où LK n'a pas de
-texture et renvoie zéro. C'est la preuve la plus claire que le choix de l'a
-priori compte pour la déformation, pas seulement pour la vitesse.
+adaptent. Les deux méthodes partagent un plancher d'erreur d'environ 0,7\,px,
+causé par l'interpolation et par les 1,9\% de pixels sans texture où LK renvoie
+zéro.
 
 \subsection{Discussion}
 \paragraph{Précision.}
@@ -606,8 +609,8 @@ uniformes favorisent HS. Aucune méthode n'est robuste à tout.
 
 \paragraph{Coût.}
 HS est 17 à 85 fois plus lent que LK. Si la latence compte, il est difficile à
-justifier ; LK pyramidal coûte 3--4$\times$ plus que LK simple mais reste bien
-sous HS.
+justifier ; LK pyramidal coûte 3,7 à 4,8$\times$ plus que LK simple mais reste
+bien sous HS.
 
 \paragraph{Limites.}
 Seulement trois scènes Middlebury et une paire synthétique : pas de
@@ -672,20 +675,9 @@ J.-Y. Bouguet.
 \newblock Technical report, Intel Corporation, 2001.
 
 \bibitem{baker2011}
-S.~Baker, D.~Scharsstein, J.~P. Lewis, S.~Roth, M.~J. Black, and R.~Szeliski.
+S.~Baker, D.~Scharstein, J.~P. Lewis, S.~Roth, M.~J. Black, and R.~Szeliski.
 \newblock A database and evaluation methodology for optical flow.
 \newblock \emph{International Journal of Computer Vision}, 92(1):1--31, 2011.
-
-\bibitem{sun2010}
-D.~Sun, S.~Roth, and M.~J. Black.
-\newblock Secrets of optical flow estimation and their principles.
-\newblock In \emph{Proc. CVPR}, pages 2432--2439, 2010.
-
-\bibitem{fleet2006}
-D.~J. Fleet and Y.~Weiss.
-\newblock Optical flow estimation.
-\newblock In \emph{Handbook of Mathematical Models in Computer Vision},
-pages 237--257. Springer, 2006.
 
 \end{thebibliography}
 \endgroup

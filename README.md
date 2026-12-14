@@ -17,7 +17,8 @@ large motion and noise, computation cost, and a known non-rigid deformation.
 |---|---|
 | Report (7 pages, PDF) | `report/report.pdf` |
 | Report source | `report/report.tex` |
-| Final oral deck (9 slides) | `presentation/Motion-XRay-Beamer-White.pptx` |
+| Final oral deck (11 slides) | `presentation/Motion-XRay-Presentation-Pro.pptx` |
+| Alternate deck (9 slides) | `presentation/Motion-XRay-Beamer-White.pptx` |
 | Main comparison table | `experiments/results/comparison.csv` |
 | Non-rigid results | `experiments/results/nonrigid.csv` |
 | Tests | `tests/` |
