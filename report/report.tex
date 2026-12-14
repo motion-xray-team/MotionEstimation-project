@@ -40,7 +40,7 @@
 
 \hypersetup{
   pdftitle={Motion X-Ray : comparaison des méthodes locales et globales d'estimation du mouvement},
-  pdfauthor={Mohamed Ait Abbou et Yahya Berg},
+  pdfauthor={Mohamed Ait Abbou et Yahya Berghabi},
   pdfsubject={Vision par ordinateur — Projet 3}
 }
 
@@ -167,7 +167,7 @@ d'estimation du mouvement}\\[0.35cm]
   \raggedright
   {\sffamily\bfseries\large\color{themeblue} Réalisé par :}\\[0.35cm]
   {\large Mohamed Ait Abbou}\\[0.12cm]
-  {\large Yahya Berg}
+  {\large Yahya Berghabi}
 \end{minipage}%
 \hfill
 \begin{minipage}[t]{0.40\textwidth}
@@ -179,8 +179,8 @@ d'estimation du mouvement}\\[0.35cm]
 \vfill
 
 {\color{themeblue}\rule{0.55\textwidth}{0.6pt}}\\[0.35cm]
-{\sffamily\bfseries\color{themegray} Année universitaire 2025--2026}\\[0.12cm]
-{\sffamily\small\color{themegray} 15 décembre 2026}
+{\sffamily\bfseries\color{themegray} Année universitaire 2026--2027}\\[0.12cm]
+{\sffamily\small\color{themegray} 14 décembre 2026}
 
 \end{titlepage}
 
@@ -215,7 +215,7 @@ pixel un déplacement $(u,v)$ tel que
   \label{eq-constancy}
 \end{equation}
 C'est l'hypothèse de \emph{constance de la luminosité}. La linéarisation de
-\cref{eq-constancy} donne la contrainte classique
+l'équation~\eqref{eq-constancy} donne la contrainte classique
 \begin{equation}
   I_x u + I_y v + I_t = 0,
   \label{eq-ofc}
@@ -344,7 +344,7 @@ La linéarisation de \eqref{eq-ofc} n'est valide que pour de petits déplacement
 Nous construisons une pyramide gaussienne à trois niveaux, résolvons LK au
 niveau le plus grossier, recalons $I_1$ avec l'estimation courante, puis
 résolvons le résidu à chaque niveau plus fin. Un mouvement de 9\,px devient
-environ 2,25\,px à demi-résolution et 1,1\,px au quart de la résolution. C'est
+environ 4,5\,px à demi-résolution et 2,25\,px au quart de la résolution. C'est
 le LK pyramidal classique de Bouguet \cite{bouguet2001} et Baker--Matthews
 \cite{baker2004}.
 
@@ -449,8 +449,8 @@ même session.
 % ===========================================================================
 Le \cref{tab-main} reporte la précision, l'erreur angulaire, le taux de mauvais
 pixels et le temps de calcul pour toutes les méthodes et tous les jeux de
-données. Le \cref{fig-synthetic} montre le flot synthétique et les cartes
-d'erreur ; le \cref{fig-real} montre les scènes réelles.
+données. La \cref{fig-synthetic} montre le flot synthétique et les cartes
+d'erreur ; la \cref{fig-real} montre les scènes réelles.
 
 \begin{table}[t]
   \centering
@@ -508,7 +508,7 @@ est bien adapté.
 Venus révèle la limite de Taylor. LK simple et HS échouent tous les deux autour
 de 2\,px d'EPE (2,006 et 2,172), avec 26,7\% et 31,2\% de mauvais pixels. LK
 pyramidal descend à 0,978\,px et 8,4\% de mauvais pixels. Au quart de la
-résolution, 9,4\,px devient environ 1,2\,px, ce que la linéarisation locale sait
+résolution, 9,4\,px devient environ 2,35\,px, ce que la linéarisation locale sait
 gérer.
 
 \paragraph{Grove3 : mouvement complexe.}
