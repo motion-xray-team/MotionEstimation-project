@@ -254,6 +254,7 @@ def concept_figure():
                   edgecolor=BLUE, alpha=0.95),
         arrowprops=dict(arrowstyle="->", color=BLUE, lw=1.5,
                         connectionstyle="arc3,rad=0.15"),
+        zorder=10,
     )
     ax_l.set_title("LUCAS–KANADE — local", fontsize=18, weight="bold",
                    color=BLUE, pad=8, loc="left")
@@ -360,39 +361,37 @@ def real_figure():
         ("hs", "Horn–Schunck", RED),
     )
 
-    fig, axes = plt.subplots(2, 4, figsize=(13.0, 6.4))
+    fig, axes = plt.subplots(2, 4, figsize=(13.0, 6.8))
     for row, scene in enumerate(scenes):
         I0, I1, gt, mask, _ = get_case(scene)
         vmax = speed_max(gt, mask)
 
         axes[row, 0].imshow(I0, cmap="gray", vmin=0.0, vmax=1.0)
-        axes[row, 0].set_title("Image 1", fontsize=15, loc="left", pad=6)
+        axes[row, 0].set_title("Image 1", fontsize=13.5, loc="left", pad=6)
         clean_axis(axes[row, 0])
 
         for col, (key, label, color) in enumerate(methods, start=1):
             flow = gt if key == "gt" else get_flow(scene, key)
             flow_display = np.where(mask[..., None], flow, 0.0) if key == "gt" else flow
             if key == "gt":
-                subtitle = (
-                    "vitesse vraie jusqu'à "
-                    f"{float(np.max(np.hypot(gt[..., 0], gt[..., 1])[mask])):.1f} px"
-                )
+                vmax_true = float(np.max(np.hypot(gt[..., 0], gt[..., 1])[mask]))
+                subtitle = f"vitesse vraie jusqu'à {fr(vmax_true, 1)} px"
                 title = label
             else:
                 row_key = "LK + pyramid" if key == "lk_pyr" else "Horn-Schunck"
                 epe = float(table[(scene, row_key)]["epe_px"])
                 bad = float(table[(scene, row_key)]["bad_pixel_rate_3px"]) * 100.0
-                title = f"{label} — EPE {fr(epe, 2)} px"
-                subtitle = f"mauvais pixels {fr(bad, 1)} %"
                 best = min(
                     ("LK + pyramid", "Horn-Schunck"),
                     key=lambda m: float(table[(scene, m)]["epe_px"]),
                 )
-                if row_key == best:
-                    title += "  (meilleur)"
+                header = f"{label} (meilleur)" if row_key == best else label
+                title = f"{header}\nEPE {fr(epe, 2)} px"
+                subtitle = f"mauvais pixels {fr(bad, 1)} %"
             flow_panel(axes[row, col], I0, flow_display, vmax, title, subtitle,
                        arrows=(key == "gt"), alpha=0.60,
                        step=max(22, min(I0.shape) // 18))
+            axes[row, col].title.set_fontsize(13.0)
             axes[row, col].title.set_color(color)
 
         axes[row, 0].text(
@@ -401,7 +400,7 @@ def real_figure():
             va="center", ha="center", color=INK, clip_on=False,
         )
 
-    fig.tight_layout(rect=(0.045, 0, 1, 1), h_pad=3.5, w_pad=0.8)
+    fig.tight_layout(rect=(0.045, 0, 1, 1), h_pad=2.8, w_pad=1.0)
     save(fig, "fig_partb_real.png")
 
 

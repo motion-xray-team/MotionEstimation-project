@@ -267,11 +267,11 @@ def build_runtime_chart(dst):
 def prepare_assets():
     PRO_ASSETS.mkdir(parents=True, exist_ok=True)
     return {
-        "concept": crop_image(FIGURES / "fig_partb_concept.png", PRO_ASSETS / "concept.jpg", top_frac=0.145),
-        "synthetic": crop_image(FIGURES / "fig_partb_synthetic.png", PRO_ASSETS / "synthetic.jpg", top_frac=0.175),
-        "real": crop_image(FIGURES / "fig_partb_real.png", PRO_ASSETS / "real.jpg", top_frac=0.155),
+        "concept": crop_image(FIGURES / "fig_partb_concept.png", PRO_ASSETS / "concept.jpg", top_frac=0.0),
+        "synthetic": crop_image(FIGURES / "fig_partb_synthetic.png", PRO_ASSETS / "synthetic.jpg", top_frac=0.0),
+        "real": crop_image(FIGURES / "fig_partb_real.png", PRO_ASSETS / "real.jpg", top_frac=0.0),
         "nonrigid": crop_image(
-            FIGURES / "fig_partb_nonrigid.png", PRO_ASSETS / "nonrigid.jpg", top_frac=0.18, bottom_frac=0.055
+            FIGURES / "fig_partb_nonrigid.png", PRO_ASSETS / "nonrigid.jpg", top_frac=0.0, bottom_frac=0.0
         ),
         "alpha_chart": build_alpha_sweep_chart(PRO_ASSETS / "alpha_sweep_fr.png"),
         "noise_chart": build_noise_chart(PRO_ASSETS / "noise_robustness_fr.png"),
