@@ -37,7 +37,7 @@ OUT_PPTX = PRES_DIR / "Motion-XRay-Presentation-Pro.pptx"
 # Easy-to-edit metadata (update name/year here if needed)
 # ---------------------------------------------------------------------------
 AUTHORS_DISPLAY = "Mohamed Ait Abbou & Yahya Berghabi"
-SUPERVISOR = "Pr. Amir Laila"
+SUPERVISOR = "Pr. Laila AMIR"
 YEAR_LABEL = "2026–2027"
 INSTITUTION = "Université Cadi Ayyad · FST Marrakech"
 REPO_URL = "github.com/motion-xray-team/MotionEstimation-project"
@@ -271,7 +271,10 @@ def prepare_assets():
         "synthetic": crop_image(FIGURES / "fig_partb_synthetic.png", PRO_ASSETS / "synthetic.jpg", top_frac=0.0),
         "real": crop_image(FIGURES / "fig_partb_real.png", PRO_ASSETS / "real.jpg", top_frac=0.0),
         "nonrigid": crop_image(
-            FIGURES / "fig_partb_nonrigid.png", PRO_ASSETS / "nonrigid.jpg", top_frac=0.0, bottom_frac=0.0
+            PRES_DIR / "assets" / "nonrigid_bear" / "slide7_bear_1.jpg",
+            PRO_ASSETS / "nonrigid_bear.jpg",
+            top_frac=0.0,
+            bottom_frac=0.0,
         ),
         "alpha_chart": build_alpha_sweep_chart(PRO_ASSETS / "alpha_sweep_fr.png"),
         "noise_chart": build_noise_chart(PRO_ASSETS / "noise_robustness_fr.png"),
@@ -542,7 +545,7 @@ def style_table(table, col_widths, headers, rows_data, font_size=11, highlight_c
 
 
 # ---------------------------------------------------------------------------
-# Step 3: Build all 11 slides
+# Step 3: Build all 12 slides
 # ---------------------------------------------------------------------------
 def build_presentation():
     assets = prepare_assets()
@@ -551,7 +554,7 @@ def build_presentation():
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
-    total = 11
+    total = 12
 
     # =======================================================================
     # SLIDE 1 — Cover
@@ -627,7 +630,7 @@ def build_presentation():
         4.17,
         6.25,
         0.40,
-        "Lucas–Kanade  vs  Horn–Schunck  ·  Précision, Robustesse & Coût",
+        "Lucas–Kanade vs Horn–Schunck : Précision, Robustesse & Coût",
         font_size=12.5,
         bold=True,
         color=TEAL,
@@ -657,14 +660,57 @@ def build_presentation():
         5.62,
         3.1,
         0.95,
-        f"{SUPERVISOR}\nSoutenance · 22 déc. 2026",
+        f"{SUPERVISOR}\nPrésentation : 22 déc. 2026",
         font_size=14,
         bold=True,
         color=NAVY,
     )
 
     # =======================================================================
-    # SLIDE 2 — Problématique & Flot optique
+    # SLIDE 2 — Plan de la présentation (Sommaire)
+    # =======================================================================
+    s_plan = prs.slides.add_slide(blank)
+    add_header_and_footer(
+        s_plan,
+        "Sommaire",
+        "Plan de la présentation",
+        "Vue d’ensemble de notre comparaison entre Lucas–Kanade et Horn–Schunck",
+        2,
+        total,
+    )
+
+    plan_items = [
+        ("01", "Problématique & Méthodes", "Flot optique, problème de l’ouverture, Horn–Schunck (global) vs Lucas–Kanade (local & pyramidal).", NAVY),
+        ("02", "Protocole & Données", "Pipeline partagé, jeux de données (synthétique & Middlebury) et métriques d’évaluation.", BLUE_MID),
+        ("03", "Validation & Scènes réelles", "Réglage de α sur paire synthétique, puis comparaison sur RubberWhale et Venus.", TEAL),
+        ("04", "Robustesse : Non rigide & Bruit", "Déformation sinusoïdale contrôlée (ours, DAVIS) et sensibilité au bruit gaussien.", CORAL),
+        ("05", "Coût de calcul", "Temps d’exécution médians et compromis entre précision et latence.", BLUE_MID),
+        ("06", "Synthèse & Conclusion", "Recommandations pratiques selon la scène, limites de l’étude et pistes d’amélioration.", TEAL),
+    ]
+    for idx, (num, ptitle, pdesc, pcol) in enumerate(plan_items):
+        col_i = idx % 2
+        row_i = idx // 2
+        x = 0.55 + col_i * 6.26
+        y = 1.25 + row_i * 1.56
+        add_card(s_plan, x, y, 5.97, 1.38, accent_color=pcol, accent_side="left")
+        # Number badge
+        add_rect(s_plan, x + 0.24, y + 0.34, 0.70, 0.70, fill_color=pcol, rounded=True)
+        add_textbox(
+            s_plan, x + 0.24, y + 0.34, 0.70, 0.70, num,
+            font_size=18, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        )
+        add_textbox(s_plan, x + 1.12, y + 0.16, 4.68, 0.36, ptitle, font_size=15, bold=True, color=NAVY)
+        add_textbox(s_plan, x + 1.12, y + 0.54, 4.68, 0.74, pdesc, font_size=11.8, color=INK)
+
+    add_rect(s_plan, 0.55, 6.02, 12.23, 0.78, fill_color=TEAL_BG, border_color=TEAL, border_pt=0.8, rounded=True)
+    add_textbox(
+        s_plan, 0.75, 6.08, 11.85, 0.66,
+        "Fil conducteur : évaluer les deux méthodes de façon strictement équitable sur 3 axes : Précision + Robustesse + Coût de calcul.",
+        font_size=13.2, bold=True, color=NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # =======================================================================
+    # SLIDE 3 — Problématique & Flot optique
     # =======================================================================
     s2 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -672,7 +718,7 @@ def build_presentation():
         "1 · Problématique",
         "Estimer le mouvement entre deux images",
         "Du déplacement apparent des pixels au problème de l’ouverture",
-        2,
+        3,
         total,
     )
 
@@ -746,7 +792,7 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 3 — Méthodes comparées : Local vs Global
+    # SLIDE 4 — Méthodes comparées : Local vs Global
     # =======================================================================
     s3 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -754,7 +800,7 @@ def build_presentation():
         "2 · Méthodes",
         "Méthodes comparées : approche locale vs globale",
         "Deux façons de lever le problème de l’ouverture + extension multi-échelle",
-        3,
+        4,
         total,
     )
 
@@ -799,7 +845,7 @@ def build_presentation():
         add_bullets(s3, x + 0.16, 5.04, 3.60, 1.75, mbullets, font_size=11.5, space_after=6, bullet_color=mcol)
 
     # =======================================================================
-    # SLIDE 4 — Conception, Données & Méthodologie
+    # SLIDE 5 — Conception, Données & Méthodologie
     # =======================================================================
     s4 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -807,7 +853,7 @@ def build_presentation():
         "3 · Méthodologie",
         "Conception du pipeline, données et métriques",
         "Un protocole reproductible garantissant une comparaison strictement équitable",
-        4,
+        5,
         total,
     )
 
@@ -842,7 +888,7 @@ def build_presentation():
             ["Synthétique", "256 × 256", "2,24 / 2,24 px", "Validation & réglage"],
             ["RubberWhale", "584 × 388", "1,26 / 4,62 px", "Faible mouvement réel"],
             ["Venus", "420 × 380", "3,80 / 9,38 px", "Grand mouvement"],
-            ["Grove3", "640 × 480", "3,91 / 18,61 px", "Complexe + non rigide"],
+            ["Grove3", "640 × 480", "3,91 / 18,61 px", "Scène complexe"],
         ],
         font_size=11,
     )
@@ -852,8 +898,8 @@ def build_presentation():
         6.18,
         6.65,
         0.55,
-        "Note : les quelques pixels corrompus des fichiers .flo (~10⁹) sont masqués uniquement lors du calcul des métriques, jamais transmis aux algorithmes.",
-        font_size=10.5,
+        "Note : les pixels corrompus (.flo ~10⁹) sont masqués uniquement lors des métriques. Test non rigide illustré sur DAVIS (ours) et évalué sur Grove3 dans le rapport.",
+        font_size=10.2,
         italic=True,
         color=MUTED,
     )
@@ -880,7 +926,7 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 5 — Réglage de alpha & Paire Synthétique
+    # SLIDE 6 — Réglage de alpha & Paire Synthétique
     # =======================================================================
     s5 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -888,7 +934,7 @@ def build_presentation():
         "4 · Validation",
         "Réglage de α (Horn–Schunck) et paire synthétique",
         "Validation contrôlée sur un mouvement constant exact de (2, 1) px (vitesse 2,24 px)",
-        5,
+        6,
         total,
     )
 
@@ -939,7 +985,7 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 6 — Résultats réels Middlebury
+    # SLIDE 7 — Résultats réels Middlebury
     # =======================================================================
     s6 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -947,7 +993,7 @@ def build_presentation():
         "5 · Scènes réelles",
         "Scènes Middlebury : petit vs grand mouvement",
         "HS gagne légèrement sur petit mouvement ; LK pyramidal domine dès que la vitesse dépasse 2–3 px",
-        6,
+        7,
         total,
     )
 
@@ -1004,27 +1050,27 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 7 — Robustesse 1/2 : Déformation non rigide
+    # SLIDE 8 — Robustesse 1/2 : Déformation non rigide (ours, DAVIS 2017)
     # =======================================================================
     s7 = prs.slides.add_slide(blank)
     add_header_and_footer(
         s7,
         "6 · Non rigide",
         "Robustesse (1/2) : objet non rigide (déformation sinusoïdale)",
-        "Déformation exacte appliquée à Grove3 : u = A·sin(2πy/110), v = A·sin(2πx/110 + π/3)",
-        7,
+        "Déformation exacte appliquée à une photo réelle (ours, DAVIS 2017) : u = A·sin(2πy/110), v = A·sin(2πx/110 + π/3)",
+        8,
         total,
     )
 
-    # Top full-width visual
+    # Top full-width visual (bear: straight grid -> wavy grid -> LK+pyramid arrows)
     add_card(s7, 0.55, 1.20, 12.23, 3.65, fill_color=WHITE)
     add_picture_fit(s7, assets["nonrigid"], 0.72, 1.32, 11.89, 3.40)
 
     # Bottom 3 KPI cards + right interpretation
     nr_kpis = [
-        ("LK + pyramide (3 px)", "0,494 px", "5 px : 1,16 px · Meilleur", TEAL, TEAL_BG),
-        ("LK simple (3 px)", "0,694 px", "AE 10,0° · 1,3 % mauvais", BLUE_MID, LIGHT_NAVY),
-        ("Horn–Schunck (3 px)", "0,892 px", "5 px : 2,94 px · Aplatit l’onde", CORAL, CORAL_BG),
+        ("LK + pyramide (3 px)", "0,443 px", "5 px : 1,10 px · Meilleur", TEAL, TEAL_BG),
+        ("LK simple (3 px)", "0,619 px", "AE 7,4° · 0,1 % mauvais", BLUE_MID, LIGHT_NAVY),
+        ("Horn–Schunck (3 px)", "0,765 px", "5 px : 2,91 px · Aplatit l’onde", CORAL, CORAL_BG),
     ]
     for i, (lbl, val, sub, col, bg) in enumerate(nr_kpis):
         x = 0.55 + i * 2.52
@@ -1043,7 +1089,7 @@ def build_presentation():
         1.22,
         [
             ("HS : ", "le lissage global aplatit les crêtes de l’onde."),
-            ("LK : ", "chaque fenêtre locale suit mieux la courbure (et l’écart grandit à amplitude 5 px)."),
+            ("LK + pyramide : ", "la fenêtre locale et la pyramide suivent la courbure (1,10 px vs 2,91 px à 5 px)."),
         ],
         font_size=11.5,
         space_after=5,
@@ -1051,7 +1097,7 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 8 — Robustesse 2/2 : Bruit gaussien
+    # SLIDE 9 — Robustesse 2/2 : Bruit gaussien
     # =======================================================================
     s8 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -1059,7 +1105,7 @@ def build_presentation():
         "7 · Bruit",
         "Robustesse (2/2) : sensibilité au bruit gaussien",
         "Bruit additif N(0, σ) appliqué aux images brutes avant le prétraitement partagé (paire synthétique)",
-        8,
+        9,
         total,
     )
 
@@ -1110,7 +1156,7 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 9 — Coût de calcul
+    # SLIDE 10 — Coût de calcul
     # =======================================================================
     s9 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -1118,7 +1164,7 @@ def build_presentation():
         "8 · Coût de calcul",
         "Coût de calcul : le compromis précision / latence",
         "Temps médian de 3 exécutions (Python 3.14 / NumPy / SciPy, même machine)",
-        9,
+        10,
         total,
     )
 
@@ -1167,7 +1213,7 @@ def build_presentation():
     )
 
     # =======================================================================
-    # SLIDE 10 — Synthèse, Limites & Recommandation pratique
+    # SLIDE 11 — Synthèse, Limites & Recommandation pratique
     # =======================================================================
     s10 = prs.slides.add_slide(blank)
     add_header_and_footer(
@@ -1175,7 +1221,7 @@ def build_presentation():
         "9 · Synthèse",
         "Synthèse critique et recommandation pratique",
         "Il n’existe pas de gagnant universel : le choix dépend du mouvement, du bruit et de la latence",
-        10,
+        11,
         total,
     )
 
@@ -1199,7 +1245,7 @@ def build_presentation():
             TEAL_BG,
             [
                 "Grands mouvements jusqu’à ~18 px (Venus, Grove3).",
-                "Objets non rigides qui se déforment (0,49 px à 3 px).",
+                "Objets non rigides qui se déforment (0,44 px à 3 px).",
                 "Excellent compromis précision / rapidité (< 400 ms).",
             ],
         ),
